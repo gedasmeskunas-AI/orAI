@@ -20,6 +20,7 @@
     <Company>Gedas Meškūnas</Company>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../tests/windows/Integration.cs" Condition="'$(TestDesktop)' == 'true'" />
     <EmbeddedResource Include="../src/lang/en.json" LogicalName="orAI.en.json" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" GeneratePathProperty="true" />
     <Content Include="../dist/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />

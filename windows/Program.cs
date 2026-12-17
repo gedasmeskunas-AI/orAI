@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace OrAI;
 
-internal sealed class Program : Form
+internal sealed partial class Program : Form
 {
     private const string Root = @"HKEY_CURRENT_USER\Software\orAI";
     private const string Startup = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -131,6 +131,7 @@ internal sealed class Program : Form
 
     private void Localize()
     {
+        if (main?.Ready == true) Text = language == "lt" ? "orAI - Valdymas" : "orAI - Controls";
         toggle.Text = Tr(controls ? "Rodyti darbalaukį" : "Atverti valdymą");
         audio.Text = Tr(playing ? "Sustabdyti garsą" : "Groti atmosferą");
         live.Text = Tr("Dabartiniai orai");
@@ -180,6 +181,9 @@ internal sealed class Program : Form
         return new Scene(controller, screen, secondary);
     }
 
+    // The test project supplies this hook. It is compiled out of release builds.
+    partial void OnControlsReady();
+
     private void Receive(JsonElement data)
     {
         switch (data.GetProperty("type").GetString())
@@ -189,7 +193,9 @@ internal sealed class Program : Form
                     if (quitting) return;
                     timer.Start();
                     Switch(startHidden);
+                    Localize();
                     refresh = true;
+                    OnControlsReady();
                 });
                 break;
             case "language":

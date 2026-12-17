@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace OrAI;
 
-internal sealed class Scene(CoreWebView2Controller controller, Screen screen, bool secondary) : IDisposable
+internal sealed partial class Scene(CoreWebView2Controller controller, Screen screen, bool secondary) : IDisposable
 {
     internal Screen Monitor { get; set; } = screen;
     internal nint Surface { get; private set; }

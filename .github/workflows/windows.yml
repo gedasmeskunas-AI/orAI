@@ -36,9 +36,13 @@ jobs:
             if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation,') { throw 'Invalid WebView2 installer signature' }
             Start-Process $installer -ArgumentList '/silent','/install' -Wait
           }
-      - run: npm install --no-save --ignore-scripts playwright-core@1.56.1
-      - name: Launch the standalone app and verify both languages
-        run: node tests/windows/launch.mjs
+      - name: Check the WebView2 controls and tray menu in both languages
+        run: |
+          dotnet publish windows/orAI.csproj -c Release -p:TestDesktop=true -o "$env:RUNNER_TEMP/app-test"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./tests/windows/launch.ps1
+      - name: Check the release executable with the saved language
+        run: ./tests/windows/launch.ps1 -Release
       - uses: actions/upload-artifact@v6
         with:
           name: orAI-Windows-x64
