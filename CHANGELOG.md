@@ -1,5 +1,13 @@
 # orAI release history
 
+## [1.0.0-beta.3](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.3) - 2026-12-17
+
+- First Windows x64 beta with a standalone executable, WebView2, a tray menu and the Ctrl + Shift + O shortcut. The universal Mac build keeps Cmd + Shift + O.
+- English is the default on both platforms. Choose **English** or **Lietuvių** beside the city or in the native menu. The setting is saved locally.
+- Language changes apply immediately to the forecast, sound mixer, weather lab, history replay, desktop displays and menus. City searches request results in the selected language.
+
+[Compare with Beta 2](https://github.com/gedasmeskunas-AI/orAI/compare/v1.0.0-beta.2...v1.0.0-beta.3)
+
 ## [1.0.0-beta.2](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.2) - 2026-12-16
 
 ### Wallpaper and sound
