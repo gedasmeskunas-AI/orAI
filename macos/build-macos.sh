@@ -32,6 +32,8 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR" "$WEB_DEST_DIR"
 cp "$SCRIPT_DIR/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"
 printf 'APPL????' > "$CONTENTS_DIR/PkgInfo"
 cp -RX "$PROJECT_DIR/dist/." "$WEB_DEST_DIR/"
+cp -X "$PROJECT_DIR/src/lang/en.json" "$RESOURCES_DIR/en.json"
+cp -RX "$SCRIPT_DIR/Resources/lt.lproj" "$RESOURCES_DIR/"
 
 echo "[3/5] Generating AppIcon.icns..."
 swift "$SCRIPT_DIR/generate-icon.swift" "$ICONSET_DIR"

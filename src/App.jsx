@@ -1,3 +1,4 @@
+import { useLanguage } from './lang/Language.jsx';
 import WeatherCredit from './components/WeatherCredit.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -45,6 +46,10 @@ function formatLocalClock() {
   return `${h}:${m}`;
 }
 
+function desktopBridge() {
+  return window.webkit?.messageHandlers?.oraiDesktop ?? window.chrome?.webview;
+}
+
 function parseDesktopConfig() {
   if (typeof window === 'undefined') {
     return {
@@ -56,7 +61,7 @@ function parseDesktopConfig() {
   }
 
   const params = new URLSearchParams(window.location.search);
-  const hasNativeBridge = Boolean(window.webkit?.messageHandlers?.oraiDesktop);
+  const hasNativeBridge = Boolean(desktopBridge());
   const isDesktopApp = params.get('desktop') === '1' || hasNativeBridge;
   const isSecondaryDisplay = params.get('secondary') === '1';
 
@@ -110,9 +115,9 @@ function normalizeWallpaperView(rawView) {
 
 function postToNative(payload) {
   try {
-    window.webkit?.messageHandlers?.oraiDesktop?.postMessage(payload);
+    desktopBridge()?.postMessage(payload);
   } catch {
-    // Ignore when running outside native WKWebView host
+    // Ignore when running outside native desktop host
   }
 }
 
@@ -365,6 +370,7 @@ function DesktopCenterOverlay({
   activePresetLabel,
   clockText,
 }) {
+  const { t } = useLanguage();
   const title =
     mode === 'simulation' && activePresetLabel
       ? activePresetLabel
@@ -392,11 +398,11 @@ function DesktopCenterOverlay({
   return (
     <section
       className="desktop-center-overlay"
-      aria-label="Centrinis macOS atmosferos rodiklis"
+      aria-label={t('Centrinis atmosferos rodiklis')}
     >
       <div className="desktop-center-eyebrow">
-        {title} · {conditionText}
-        {seasonLabel ? ` · ${seasonLabel}` : ''} · <span className="tabular">{clockText}</span>
+        {t(title)} · {t(conditionText)}
+        {seasonLabel ? ` · ${t(seasonLabel)}` : ''} · <span className="tabular">{t(clockText)}</span>
       </div>
 
       <div className="desktop-center-temp">{tempText}</div>
@@ -405,10 +411,10 @@ function DesktopCenterOverlay({
         {isPlaying && (
           <span
             className="desktop-center-pulse-dot"
-            aria-label="Atmosfera groja"
+            aria-label={t('Atmosfera groja')}
           />
         )}
-        {feelsRounded && <span className="tabular">Jaučiasi {feelsRounded}</span>}
+        {feelsRounded && <span className="tabular">{t('Jaučiasi')} {feelsRounded}</span>}
         {feelsRounded && (
           <span className="desktop-center-sep" aria-hidden="true">
             ·
@@ -416,16 +422,16 @@ function DesktopCenterOverlay({
         )}
         {surfaceWhisper && (
           <>
-            <span className="tabular">{surfaceWhisper}</span>
+            <span className="tabular">{t(surfaceWhisper)}</span>
             <span className="desktop-center-sep" aria-hidden="true">
               ·
             </span>
           </>
         )}
-        <span className="tabular">Vėjas {windText}</span>
+        <span className="tabular">{t('Vėjas')} {windText}</span>
         {isPlaying && profile?.soundLabelLt && <>
           <span className="desktop-center-sep" aria-hidden="true">·</span>
-          <span>{profile.soundLabelLt}</span>
+          <span>{t(profile.soundLabelLt)}</span>
         </>}
         {kp >= 4 && (
           <>
@@ -442,6 +448,7 @@ function DesktopCenterOverlay({
 }
 
 function DesktopHud({ weather, profile, isPlaying, mode, activePresetLabel, status }) {
+  const { t } = useLanguage();
   const title =
     mode === 'simulation' && activePresetLabel
       ? activePresetLabel
@@ -483,14 +490,14 @@ function DesktopHud({ weather, profile, isPlaying, mode, activePresetLabel, stat
         : 'status-dot';
 
   return (
-    <aside className="desktop-hud" aria-label="Darbalaukio orų ir garso rodiklis">
+    <aside className="desktop-hud" aria-label={t('Darbalaukio orų ir garso rodiklis')}>
       <div className="desktop-hud-top">
         <div className="desktop-hud-place">
           <div className="desktop-hud-city-row">
             <span className={statusDotClass} aria-hidden="true" />
-            <span className="desktop-hud-city">{title}</span>
+            <span className="desktop-hud-city">{t(title)}</span>
           </div>
-          <span className="desktop-hud-cond">{conditionText}{status && <><br />{status}</>}</span>
+          <span className="desktop-hud-cond">{t(conditionText)}{status && <><br />{status}</>}</span>
         </div>
         <span className="desktop-hud-temp">{tempText}</span>
       </div>
@@ -504,9 +511,9 @@ function DesktopHud({ weather, profile, isPlaying, mode, activePresetLabel, stat
             aria-hidden="true"
           />
           <IconWaveSine size={14} stroke={1.8} />
-          <span className="desktop-hud-scene">{profile?.soundLabelLt || status}</span>
+          <span className="desktop-hud-scene">{t(profile?.soundLabelLt || status)}</span>
         </div>
-        <span className="desktop-hud-period">{profile?.periodLabelLt}</span>
+        <span className="desktop-hud-period">{t(profile?.periodLabelLt)}</span>
       </div>
 
       {chips.length > 0 && (
@@ -514,7 +521,7 @@ function DesktopHud({ weather, profile, isPlaying, mode, activePresetLabel, stat
           {chips.map((chip) => (
             <span key={chip.id} className={`desktop-hud-chip ${chip.kind}`}>
               <span className="desktop-hud-chip-dot" aria-hidden="true" />
-              <span>{chip.label}</span>
+              <span>{t(chip.label)}</span>
             </span>
           ))}
         </div>
@@ -525,6 +532,7 @@ function DesktopHud({ weather, profile, isPlaying, mode, activePresetLabel, stat
 }
 
 export default function App() {
+  const { t, language, setLanguage } = useLanguage();
   const desktopConfig = useMemo(() => parseDesktopConfig(), []);
   const { isDesktopApp, isSecondaryDisplay } = desktopConfig;
 
@@ -534,7 +542,7 @@ export default function App() {
   );
   const [fpsLimit, setFpsLimit] = useState(isDesktopApp ? 30 : 60);
   // A native view waits for its own window's first visibility report.
-  const [nativePaused, setNativePaused] = useState(() => Boolean(window.webkit?.messageHandlers?.oraiDesktop));
+  const [nativePaused, setNativePaused] = useState(() => Boolean(desktopBridge()));
   const [secondaryVisible, setSecondaryVisible] = useState(false);
   const [pageHidden, setPageHidden] = useState(() => document.hidden);
   const renderPaused = nativePaused || pageHidden;
@@ -656,7 +664,8 @@ export default function App() {
       if (request !== weatherRequest.current) return;
       retryWeather.current = true;
       setWeatherError(
-        err?.message || 'Nepavyko gauti gyvų orų duomenų. Patikrinkite ryšį ir bandykite dar kartą.'
+        err?.message?.startsWith('Nepavyko gauti orų duomenų (HTTP ') ? err.message :
+          'Nepavyko gauti gyvų orų duomenų. Patikrinkite ryšį ir bandykite dar kartą.'
       );
     } finally {
       if (request === weatherRequest.current) setIsLoadingWeather(false);
@@ -959,6 +968,7 @@ export default function App() {
 
   useEffect(() => {
     window.__oraiDesktop = {
+      setLanguage,
       togglePlay: () => bridgeHandlersRef.current.togglePlay?.(),
       setPlaying: (shouldPlay) => bridgeHandlersRef.current.setPlaying?.(shouldPlay),
       setDesktopMode: (nextMode) => bridgeHandlersRef.current.setDesktopMode?.(nextMode),
@@ -976,7 +986,7 @@ export default function App() {
     return () => {
       delete window.__oraiDesktop;
     };
-  }, [isDesktopApp]);
+  }, [isDesktopApp, setLanguage]);
 
   // With audio off the sound generator has no thunder clock. Share these
   // events over the same bridge, so the other displays flash in sync.
@@ -994,12 +1004,24 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [isSecondaryDisplay, allPaused, isPlaying, storm, emitLightning]);
 
+  useEffect(() => {
+    if (isDesktopApp && !isSecondaryDisplay) postToNative({ type: 'language', language });
+  }, [language, isDesktopApp, isSecondaryDisplay]);
+
   const waiting = activeWeather.source === 'pending';
-  const status = waiting ? (weatherError ? 'Orai nepasiekiami' : 'Kraunami orai')
-    : replaying ? (activeWeather.source === 'history' ? `Istorija · ${activeWeather.timestamp.slice(0, 10)}` : `Simuliacija · ${replayIndex + 1} diena`)
-    : mode === 'forecast' ? `Prognozė ${formatHourShort(activeWeather.timestamp)}`
-    : mode === 'live' && weatherError ? `Duomenys iš ${formatHourShort(activeWeather.timestamp)} val.`
-    : '';
+  let status = '';
+  if (waiting) {
+    status = t(weatherError ? 'Orai nepasiekiami' : 'Kraunami orai');
+  } else if (replaying) {
+    status = activeWeather.source === 'history'
+      ? `${t('Istorija')} · ${activeWeather.timestamp.slice(0, 10)}`
+      : language === 'en' ? `Simulation · Day ${replayIndex + 1}` : `Simuliacija · ${replayIndex + 1} diena`;
+  } else if (mode === 'forecast') {
+    status = `${t('Prognozė')} ${formatHourShort(activeWeather.timestamp)}`;
+  } else if (mode === 'live' && weatherError) {
+    const hour = formatHourShort(activeWeather.timestamp);
+    status = language === 'en' ? `Last update ${hour}` : `Duomenys iš ${hour} val.`;
+  }
 
   // Outbound native Menu Bar state updates (primary display only)
   useEffect(() => {
@@ -1007,21 +1029,22 @@ export default function App() {
     postToNative({
       type: 'state',
       isPlaying,
-      locationName: activeWeather?.locationName || 'Šiauliai',
+      locationName: t(activeWeather?.locationName || 'Šiauliai'),
       temperature: activeWeather?.temperature ?? null,
-      conditionLabel: status || activeWeather?.conditionLabel || '',
-      soundLabelLt: !status && isPlaying ? profile.soundLabelLt : '',
+      conditionLabel: status || t(activeWeather?.conditionLabel || ''),
+      soundLabelLt: !status && isPlaying ? t(profile.soundLabelLt) : '',
       source: replaying ? 'simulation' : mode,
       presetId: mode === 'simulation' ? simControls.presetId : null,
       desktopMode,
-      seasonLabelLt: waiting ? '' : profile?.seasonLabelLt || activeWeather?.seasonLabelLt || '',
+      seasonLabelLt: waiting ? '' : t(profile?.seasonLabelLt || activeWeather?.seasonLabelLt || ''),
       surfaceCoverLabelLt: waiting ? '' :
-        profile?.surfaceCoverLabelLt || activeWeather?.surfaceCoverLabelLt || '',
+        t(profile?.surfaceCoverLabelLt || activeWeather?.surfaceCoverLabelLt || ''),
     });
   }, [
     isDesktopApp,
     isSecondaryDisplay,
     isPlaying,
+    t,
     status,
     waiting,
     activeWeather?.locationName,
@@ -1113,7 +1136,7 @@ export default function App() {
 
       {waiting && (isWallpaperCenter || showBrowserZenCenter || isWallpaperHud) && (
         <div className={isWallpaperHud ? 'desktop-hud' : 'desktop-center-overlay'} role="status">
-          <span className="desktop-center-eyebrow">{activeWeather.locationName} · {status}</span>
+          <span className="desktop-center-eyebrow">{t(activeWeather.locationName)} · {status}</span>
         </div>
       )}
 
@@ -1146,25 +1169,25 @@ export default function App() {
               <div
                 className="desktop-view-switch glass-surface"
                 role="group"
-                aria-label="Fokusavimo rodinys"
+                aria-label={t('Fokusavimo rodinys')}
               >
                 <button
                   type="button"
                   className={`desktop-view-btn ${!zenCenteredView ? 'is-active' : ''}`}
                   onClick={() => setZenCenteredView(false)}
-                  title="Tik švari vizualizacija"
+                  title={t('Tik švari vizualizacija')}
                 >
                   <IconEyeOff size={14} stroke={1.8} />
-                  <span>Švari</span>
+                  <span>{t('Švari')}</span>
                 </button>
                 <button
                   type="button"
                   className={`desktop-view-btn ${zenCenteredView ? 'is-active' : ''}`}
                   onClick={() => setZenCenteredView(true)}
-                  title="Centrinis macOS stiliaus vaizdas"
+                  title={t('Centrinis vaizdas')}
                 >
                   <IconFocusCentered size={14} stroke={1.8} />
-                  <span>Centrinis</span>
+                  <span>{t('Centrinis')}</span>
                 </button>
               </div>
 
@@ -1172,8 +1195,8 @@ export default function App() {
                 type="button"
                 className="icon-pill-btn icon-only glass-surface"
                 onClick={handleTogglePlay}
-                aria-label={isPlaying ? 'Pristabdyti atmosferą' : 'Groti atmosferą'}
-                title={isPlaying ? 'Pristabdyti atmosferą' : 'Groti atmosferą'}
+                aria-label={isPlaying ? t('Pristabdyti atmosferą') : t('Groti atmosferą')}
+                title={isPlaying ? t('Pristabdyti atmosferą') : t('Groti atmosferą')}
               >
                 {isPlaying ? (
                   <IconPlayerPause size={17} stroke={1.9} />
@@ -1186,10 +1209,10 @@ export default function App() {
                 type="button"
                 className="icon-pill-btn glass-surface"
                 onClick={() => setIsZenMode(false)}
-                aria-label="Išjungti fokusavimo režimą"
+                aria-label={t('Išjungti fokusavimo režimą')}
               >
                 <IconMinimize size={16} stroke={1.8} />
-                <span>Grąžinti valdiklius</span>
+                <span>{t('Grąžinti valdiklius')}</span>
               </button>
             </div>
           ) : (
@@ -1216,13 +1239,13 @@ export default function App() {
 
               {mode === 'live' && weatherError && (
                 <div className="error-banner" role="alert">
-                  <span>{weatherError}</span>
+                  <span>{t(weatherError)}</span>
                   <button
                     type="button"
                     className="error-retry-btn"
                     onClick={() => loadWeather(selectedLocation)}
                   >
-                    Bandyti dar kartą
+                    {t('Bandyti dar kartą')}
                   </button>
                 </div>
               )}

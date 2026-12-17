@@ -136,6 +136,7 @@ final class DesktopWindowManager: NSObject, WKNavigationDelegate, WKUIDelegate {
     private(set) var desktopView: DesktopViewMode
     private(set) var showOnAllScreens: Bool
 
+    var onLanguageChanged: ((String) -> Void)?
     var onTelemetryUpdate: ((AtmosphereTelemetry) -> Void)?
     var onControlModeChanged: ((Bool) -> Void)?
     var onDesktopViewChangedFromWeb: ((DesktopViewMode) -> Void)?
@@ -277,6 +278,12 @@ final class DesktopWindowManager: NSObject, WKNavigationDelegate, WKUIDelegate {
         updateVisibility()
     }
 
+    func setLanguage(_ language: String) {
+        let command = "window.__oraiDesktop?.setLanguage(\(Self.jsStringLiteral(language)));"
+        if let primaryWebView { evaluateJS(command, on: primaryWebView) }
+        for entry in secondaryDisplays.values { evaluateJS(command, on: entry.webView) }
+    }
+
     func togglePlay() {
         guard let primaryWebView else { return }
         evaluateJS("window.__oraiDesktop?.togglePlay();", on: primaryWebView)
@@ -329,6 +336,7 @@ final class DesktopWindowManager: NSObject, WKNavigationDelegate, WKUIDelegate {
         components.path = "/"
         let viewQuery = isSecondary ? DesktopViewMode.wallpaperClean.queryValue : desktopView.queryValue
         var queryItems = [
+            URLQueryItem(name: "lang", value: AppLanguage.current),
             URLQueryItem(name: "desktop", value: "1"),
             URLQueryItem(name: "desktopView", value: viewQuery)
         ]
@@ -653,6 +661,9 @@ final class DesktopWindowManager: NSObject, WKNavigationDelegate, WKUIDelegate {
             primaryReady = true
             syncPrimaryInitialSettings()
 
+        case "language":
+            if let language = body["language"] as? String { onLanguageChanged?(language) }
+
         case "state":
             let telemetry = parseTelemetry(from: body)
             onTelemetryUpdate?(telemetry)
@@ -783,7 +794,7 @@ final class DesktopWindowManager: NSObject, WKNavigationDelegate, WKUIDelegate {
         if webView === primaryWebView {
             primaryReady = false
         }
-        webView.reload()
+        webView.load(URLRequest(url: makeAppURL(isSecondary: webView !== primaryWebView)))
     }
 
     // MARK: - WKUIDelegate

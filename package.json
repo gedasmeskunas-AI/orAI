@@ -1,13 +1,14 @@
 {
   "name": "orai-soundscape",
   "private": true,
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 5174",
     "test": "node --test tests/*.test.js",
+    "windows": "vite build --mode windows && dotnet publish windows/orAI.csproj -c Release",
     "mac": "bash macos/build-macos.sh"
   },
   "dependencies": {

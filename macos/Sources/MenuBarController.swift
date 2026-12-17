@@ -22,6 +22,7 @@ struct AtmospherePresetOption: Sendable {
 
 @MainActor
 protocol MenuBarControllerDelegate: AnyObject {
+    func menuBarDidSelectLanguage(_ language: String)
     func menuBarDidTogglePlay()
     func menuBarDidToggleControlMode()
     func menuBarDidSelectDesktopView(_ view: DesktopViewMode)
@@ -38,21 +39,26 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private let menu: NSMenu
 
-    private let statusHeaderItem = NSMenuItem(title: "Kraunama atmosfera...", action: nil, keyEquivalent: "")
-    private let playToggleItem = NSMenuItem(title: "Groti atmosferą", action: #selector(handleTogglePlay), keyEquivalent: "")
-    private let controlModeItem = NSMenuItem(title: "Atverti reguliavimą (Cmd+Shift+O)", action: #selector(handleToggleControlMode), keyEquivalent: "")
+    private let statusHeaderItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let playToggleItem = NSMenuItem(title: "", action: #selector(handleTogglePlay), keyEquivalent: "")
+    private let controlModeItem = NSMenuItem(title: "", action: #selector(handleToggleControlMode), keyEquivalent: "")
 
-    private let cleanViewItem = NSMenuItem(title: "Tik švari vizualizacija (Fokusas)", action: #selector(handleSelectCleanView), keyEquivalent: "")
-    private let centerViewItem = NSMenuItem(title: "Centrinis macOS vaizdas (be fono)", action: #selector(handleSelectCenterView), keyEquivalent: "")
-    private let hudViewItem = NSMenuItem(title: "Kompaktiškas rodiklis kampe", action: #selector(handleSelectHudView), keyEquivalent: "")
+    private let cleanViewItem = NSMenuItem(title: "", action: #selector(handleSelectCleanView), keyEquivalent: "")
+    private let centerViewItem = NSMenuItem(title: "", action: #selector(handleSelectCenterView), keyEquivalent: "")
+    private let hudViewItem = NSMenuItem(title: "", action: #selector(handleSelectHudView), keyEquivalent: "")
 
     private let scenariosMenu = NSMenu(title: "Greiti scenarijai")
-    private let liveWeatherItem = NSMenuItem(title: "Gyvi orai (reali prognozė)", action: #selector(handleSelectLiveWeather), keyEquivalent: "")
+    private let liveWeatherItem = NSMenuItem(title: "", action: #selector(handleSelectLiveWeather), keyEquivalent: "")
     private var presetMenuItems: [String: NSMenuItem] = [:]
 
-    private let allScreensItem = NSMenuItem(title: "Rodyti visuose ekranuose", action: #selector(handleToggleAllScreens), keyEquivalent: "")
-    private let launchAtLoginItem = NSMenuItem(title: "Paleisti prisijungus prie Mac", action: #selector(handleToggleLaunchAtLogin), keyEquivalent: "")
-    private let quitItem = NSMenuItem(title: "Išeiti iš orAI", action: #selector(handleQuit), keyEquivalent: "q")
+    private let allScreensItem = NSMenuItem(title: "", action: #selector(handleToggleAllScreens), keyEquivalent: "")
+    private let launchAtLoginItem = NSMenuItem(title: "", action: #selector(handleToggleLaunchAtLogin), keyEquivalent: "")
+    private let quitItem = NSMenuItem(title: "", action: #selector(handleQuit), keyEquivalent: "q")
+
+    private let languages = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let source = NSMenuItem(title: "", action: #selector(openWeatherSource), keyEquivalent: "")
+    private let scenariosItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private var section = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
     private var telemetry = AtmosphereTelemetry()
     private var isControlMode: Bool = false
@@ -72,7 +78,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         super.init()
         buildMenu()
         configureStatusButton()
-        refreshMenuState()
+        localize()
     }
 
     func updateTelemetry(_ telemetry: AtmosphereTelemetry) {
@@ -103,7 +109,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private func updateStatusIcon(isPlaying: Bool) {
         guard let button = statusItem.button else { return }
         let symbolName = isPlaying ? "waveform.circle.fill" : "waveform"
-        let description = isPlaying ? "orAI - groja" : "orAI"
+        let description = isPlaying ? tr("orAI - groja") : "orAI"
         let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .medium)
         if let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: description)?.withSymbolConfiguration(config) {
             image.isTemplate = true
@@ -119,7 +125,6 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
         statusHeaderItem.isEnabled = false
         menu.addItem(statusHeaderItem)
-        let source = NSMenuItem(title: "Orų duomenys · Open-Meteo", action: #selector(openWeatherSource), keyEquivalent: "")
         source.target = self
         menu.addItem(source)
 
@@ -132,12 +137,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         if #available(macOS 14.0, *) {
-            menu.addItem(NSMenuItem.sectionHeader(title: "Darbalaukio vaizdas"))
-        } else {
-            let header = NSMenuItem(title: "Darbalaukio vaizdas", action: nil, keyEquivalent: "")
-            header.isEnabled = false
-            menu.addItem(header)
+            section = NSMenuItem.sectionHeader(title: tr("Darbalaukio vaizdas"))
         }
+        section.isEnabled = false
+        menu.addItem(section)
 
         cleanViewItem.target = self
         centerViewItem.target = self
@@ -146,7 +149,6 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(centerViewItem)
         menu.addItem(hudViewItem)
 
-        let scenariosItem = NSMenuItem(title: "Greiti scenarijai", action: nil, keyEquivalent: "")
         liveWeatherItem.target = self
         scenariosMenu.addItem(liveWeatherItem)
         scenariosMenu.addItem(.separator())
@@ -166,6 +168,15 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         allScreensItem.target = self
         launchAtLoginItem.target = self
 
+        let choices = NSMenu()
+        for (code, label) in [("en", "English"), ("lt", "Lietuvių")] {
+            let item = NSMenuItem(title: label, action: #selector(selectLanguage(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = code
+            choices.addItem(item)
+        }
+        languages.submenu = choices
+        menu.addItem(languages)
         menu.addItem(allScreensItem)
         menu.addItem(launchAtLoginItem)
 
@@ -173,6 +184,31 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
         quitItem.target = self
         menu.addItem(quitItem)
+    }
+
+    @objc private func selectLanguage(_ sender: NSMenuItem) {
+        if let code = sender.representedObject as? String { delegate?.menuBarDidSelectLanguage(code) }
+    }
+
+    func localize() {
+        languages.title = tr("Kalba")
+        languages.submenu?.title = languages.title
+        for item in languages.submenu?.items ?? [] {
+            item.state = item.representedObject as? String == AppLanguage.current ? .on : .off
+        }
+        source.title = tr("Orų duomenys · Open-Meteo")
+        section.title = tr("Darbalaukio vaizdas")
+        scenariosItem.title = tr("Greiti scenarijai")
+        scenariosMenu.title = scenariosItem.title
+        for preset in AtmospherePresetOption.all { presetMenuItems[preset.id]?.title = tr(preset.title) }
+        cleanViewItem.title = tr("Tik švari vizualizacija (Fokusas)")
+        centerViewItem.title = tr("Centrinis macOS vaizdas (be fono)")
+        hudViewItem.title = tr("Kompaktiškas rodiklis kampe")
+        liveWeatherItem.title = tr("Gyvi orai (reali prognozė)")
+        allScreensItem.title = tr("Rodyti visuose ekranuose")
+        launchAtLoginItem.title = tr("Paleisti prisijungus prie Mac")
+        quitItem.title = tr("Išeiti iš orAI")
+        refreshMenuState()
     }
 
     // MARK: - NSMenuDelegate
@@ -192,10 +228,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             ? "orAI"
             : "orAI - \(statusText)"
 
-        playToggleItem.title = telemetry.isPlaying ? "Pristabdyti garsą" : "Groti atmosferą"
+        playToggleItem.title = telemetry.isPlaying ? tr("Pristabdyti garsą") : tr("Groti atmosferą")
         controlModeItem.title = isControlMode
-            ? "Grįžti į darbalaukį (Esc)"
-            : "Atverti reguliavimą (Cmd+Shift+O)"
+            ? tr("Grįžti į darbalaukį (Esc)")
+            : tr("Atverti reguliavimą (Cmd+Shift+O)")
 
         cleanViewItem.state = (desktopView == .wallpaperClean) ? .on : .off
         centerViewItem.state = (desktopView == .wallpaperCenter) ? .on : .off
@@ -214,7 +250,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     private func formatStatusSummary(_ telemetry: AtmosphereTelemetry) -> String {
         guard !telemetry.locationName.isEmpty else {
-            return "Kraunama atmosfera..."
+            return tr("Kraunama atmosfera...")
         }
 
         var parts: [String] = [telemetry.locationName]
@@ -226,7 +262,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
         let cover = telemetry.surfaceCoverLabelLt.trimmingCharacters(in: .whitespacesAndNewlines)
         let season = telemetry.seasonLabelLt.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !cover.isEmpty && cover.lowercased() != "sausa danga" {
+        if !cover.isEmpty && cover != tr("Sausa danga") {
             parts.append(cover)
         } else if !season.isEmpty {
             parts.append(season)
@@ -307,9 +343,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             NSLog("orAI: SMAppService toggle failed: %@", error.localizedDescription)
             let alert = NSAlert()
             alert.alertStyle = .informational
-            alert.messageText = "Nepavyko pakeisti automatinio paleidimo"
-            alert.informativeText = "Jei programa paleista be Apple kūrėjo parašo arba iš laikino aplanko, pridėkite ją prie Prisijungimo elementų per Sistemos nustatymus (Bendrieji - Prisijungimo elementai).\n\nTechninė priežastis: \(error.localizedDescription)"
-            alert.addButton(withTitle: "Gerai")
+            alert.messageText = tr("Nepavyko pakeisti automatinio paleidimo")
+            alert.informativeText = tr("Jei programa paleista be Apple kūrėjo parašo arba iš laikino aplanko, pridėkite ją prie Prisijungimo elementų per Sistemos nustatymus (Bendrieji - Prisijungimo elementai).") + "\n\n" + error.localizedDescription
+            alert.addButton(withTitle: tr("Gerai"))
             NSApp.activate(ignoringOtherApps: true)
             alert.runModal()
         }

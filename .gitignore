@@ -22,3 +22,8 @@ macos/build/
 work/
 output/
 PROGRESS.md
+
+windows/bin/
+windows/obj/
+tests/windows/bin/
+tests/windows/obj/

@@ -165,6 +165,8 @@ input:focus-visible {
   padding-top: calc(24px + max(var(--macos-top-inset, 40px), env(safe-area-inset-top, 0px)));
 }
 
+html[data-platform="windows"] { --macos-top-inset: 0px; }
+
 /* Shared Apple Liquid Glass Surface */
 
 .glass-surface {
@@ -2016,4 +2018,33 @@ input:focus-visible {
 .desktop-center-eyebrow, .desktop-center-whisper {
   color: #fff;
   text-shadow: 0 1px 3px #071729d9, 0 2px 12px #051222b3;
+}
+
+.language-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.language-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.language-picker:hover { background: var(--glass-bg-hover); }
+.language-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1120px) {
+  .desktop-control .desktop-exit-btn span:not(.kbd-hint) { display: none; }
+  .desktop-control .top-bar { gap: 8px; }
+}
+@media (max-width: 940px) {
+  .desktop-control .desktop-view-btn span, .desktop-control .status-badge { display: none; }
 }

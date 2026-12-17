@@ -2,6 +2,26 @@ import AppKit
 import Foundation
 
 @MainActor
+enum AppLanguage {
+    static var current: String {
+        get { UserDefaults.standard.string(forKey: "language") == "lt" ? "lt" : "en" }
+        set { UserDefaults.standard.set(newValue, forKey: "language") }
+    }
+    static let english: [String: String] = {
+        guard let file = Bundle.main.url(forResource: "en", withExtension: "json"),
+              let data = try? Data(contentsOf: file),
+              let labels = try? JSONDecoder().decode([String: String].self, from: data)
+        else { return [:] }
+        return labels
+    }()
+}
+
+@MainActor
+func tr(_ text: String) -> String {
+    AppLanguage.current == "en" ? AppLanguage.english[text] ?? text : text
+}
+
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
     private static let activateControlNotification = Notification.Name("org.oraiapp.activateControl")
 
@@ -32,8 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDeleg
 
         guard let webRootURL = resolveWebRootDirectory() else {
             presentFatalAlert(
-                title: "Nerasti programos vizualizacijos failai",
-                detail: "Aplankas Contents/Resources/web/ neegzistuoja. Perkompiliuokite programą su macos/build-macos.sh."
+                title: tr("Nerasti programos vizualizacijos failai"),
+                detail: tr("Aplankas Contents/Resources/web/ neegzistuoja. Perkompiliuokite programą su macos/build-macos.sh.")
             )
             NSApp.terminate(nil)
             return
@@ -46,7 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDeleg
             NSLog("orAI: local server listening on http://127.0.0.1:%u", port)
         } catch {
             presentFatalAlert(
-                title: "Nepavyko paleisti vietinio serverio",
+                title: tr("Nepavyko paleisti vietinio serverio"),
                 detail: error.localizedDescription
             )
             NSApp.terminate(nil)
@@ -84,6 +104,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDeleg
             self.desktopView = newView
             self.defaults.set(newView.rawValue, forKey: PrefKey.desktopView)
             self.menuBarController?.updateDesktopView(newView)
+        }
+
+        manager.onLanguageChanged = { [weak self] language in
+            self?.applyLanguage(language)
         }
 
         windowManager = manager
@@ -180,7 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDeleg
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
         appMenu.addItem(
-            withTitle: "Išeiti iš orAI",
+            withTitle: tr("Išeiti iš orAI"),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -188,14 +212,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDeleg
         mainMenu.addItem(appMenuItem)
 
         let editMenuItem = NSMenuItem()
-        let editMenu = NSMenu(title: "Redaguoti")
-        editMenu.addItem(withTitle: "Atšaukti", action: Selector(("undo:")), keyEquivalent: "z")
-        editMenu.addItem(withTitle: "Pakartoti", action: Selector(("redo:")), keyEquivalent: "Z")
+        let editMenu = NSMenu(title: tr("Redaguoti"))
+        editMenu.addItem(withTitle: tr("Atšaukti"), action: Selector(("undo:")), keyEquivalent: "z")
+        editMenu.addItem(withTitle: tr("Pakartoti"), action: Selector(("redo:")), keyEquivalent: "Z")
         editMenu.addItem(.separator())
-        editMenu.addItem(withTitle: "Iškirpti", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        editMenu.addItem(withTitle: "Kopijuoti", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        editMenu.addItem(withTitle: "Įklijuoti", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        editMenu.addItem(withTitle: "Pažymėti viską", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editMenu.addItem(withTitle: tr("Iškirpti"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: tr("Kopijuoti"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: tr("Įklijuoti"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: tr("Pažymėti viską"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editMenuItem.submenu = editMenu
         mainMenu.addItem(editMenuItem)
 
@@ -207,12 +231,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDeleg
         alert.alertStyle = .critical
         alert.messageText = title
         alert.informativeText = detail
-        alert.addButton(withTitle: "Uždaryti")
+        alert.addButton(withTitle: tr("Uždaryti"))
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
     }
 
     // MARK: - MenuBarControllerDelegate
+
+    private func applyLanguage(_ language: String) {
+        guard ["en", "lt"].contains(language), AppLanguage.current != language else { return }
+        AppLanguage.current = language
+        installMinimalEditMenu()
+        menuBarController?.localize()
+        windowManager?.setLanguage(language)
+    }
+
+    func menuBarDidSelectLanguage(_ language: String) {
+        applyLanguage(language)
+    }
 
     func menuBarDidTogglePlay() {
         windowManager?.togglePlay()

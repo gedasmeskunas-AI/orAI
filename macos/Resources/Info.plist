@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>lt</string>
+    <string>en</string>
     <key>CFBundleDisplayName</key>
     <string>orAI</string>
     <key>CFBundleExecutable</key>
@@ -21,7 +21,7 @@
     <key>CFBundleShortVersionString</key>
     <string>1.0.0</string>
     <key>CFBundleVersion</key>
-    <string>2</string>
+    <string>3</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.weather</string>
     <key>LSMinimumSystemVersion</key>
@@ -31,7 +31,7 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSLocationUsageDescription</key>
-    <string>„orAI“ išsaugo apytikslę vietą šiame įrenginyje ir siunčia iki 0,01° suapvalintas koordinates „Open-Meteo“ orų prognozei gauti.</string>
+    <string>orAI saves your approximate location on this device and sends coordinates rounded to 0.01° to Open-Meteo for weather forecasts.</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsLocalNetworking</key>

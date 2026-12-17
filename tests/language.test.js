@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { initialLanguage, translate } from '../src/lang/translate.js';
+import { SIMULATION_PRESETS, getWmoLabelLt, searchLocations } from '../src/services/weatherApi.js';
+import { mapWeatherToMusic } from '../src/audio/weatherToMusic.js';
+
+test('English by default, with native preference before browser storage', () => {
+  assert.equal(initialLanguage(), 'en');
+  assert.equal(initialLanguage(null, 'lt'), 'lt');
+  assert.equal(initialLanguage('lt', 'en'), 'lt');
+  assert.equal(initialLanguage('en', 'lt'), 'en');
+  assert.equal(initialLanguage('invalid', 'invalid'), 'en');
+});
+
+test('All preset titles, descriptions, sound labels and WMO weather labels have translations', () => {
+  for (const { label, description, weather } of SIMULATION_PRESETS) {
+    const profile = mapWeatherToMusic(weather);
+    for (const text of [label, description, weather.conditionLabel, profile.soundLabelLt,
+      profile.periodLabelLt, profile.surfaceCoverLabelLt, profile.seasonLabelLt]) {
+      assert.ok(text);
+      assert.notEqual(translate(text, 'en'), text, text);
+      assert.equal(translate(text, 'lt'), text);
+    }
+  }
+  for (let code = 0; code <= 99; code++) {
+    const text = getWmoLabelLt(code);
+    assert.notEqual(translate(text, 'en'), text, text);
+  }
+  assert.equal(translate('Sniegas 14 cm', 'en'), 'Snow 14 cm');
+  assert.equal(translate('Plonas sniegas 0,7 cm', 'en'), 'Light snow cover 0.7 cm');
+  assert.equal(translate('Vietovių paieška nepavyko (HTTP 502)', 'en'), 'Location search failed (HTTP 502)');
+  assert.equal(translate('Šiauliai', 'en'), 'Šiauliai');
+});
+
+test('Native menu labels use the shared English catalog', () => {
+  for (const file of ['windows/Program.cs', 'macos/Sources/MenuBarController.swift', 'macos/Sources/AppDelegate.swift']) {
+    const code = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    const labels = [...code.matchAll(/\btr\("([^"]+)"\)/gi)];
+    assert.ok(labels.length > 3);
+    for (const [, label] of labels) assert.notEqual(translate(label, 'en'), label, label);
+  }
+});
+
+test('Geocoding uses the current language and keeps the query intact', async t => {
+  const languages = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    const params = new URL(url).searchParams;
+    assert.equal(params.get('name'), 'Köln');
+    languages.push(params.get('language'));
+    return Response.json({});
+  });
+  await searchLocations('Köln');
+  await searchLocations('Köln', 'lt');
+  assert.deepEqual(languages, ['en', 'lt']);
+});
