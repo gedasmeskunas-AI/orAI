@@ -9,12 +9,14 @@ assert.equal(process.platform, 'win32');
 const exe = 'windows/bin/Release/net10.0-windows/win-x64/publish/orAI.exe';
 async function launch(expected, next, port) {
   const app = spawn(exe, [], {
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + port },
+    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--enable-logging=stderr --remote-debugging-port=' + port },
   });
+  app.stdout.on('data', data => console.log(String(data)));
+  app.stderr.on('data', data => console.error(String(data)));
   let browser;
   try {
     const address = 'http://127.0.0.1:' + port;
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 40; i++) {
       assert.equal(app.exitCode, null, 'orAI exited during startup');
       const pages = await fetch(address + '/json/list').then(r => r.json()).catch(() => []);
       if (pages.some(p => p.url.startsWith('https://orai.example/'))) break;
@@ -42,6 +44,25 @@ async function launch(expected, next, port) {
       assert.equal(app.exitCode, null);
       console.log('Desktop mode:', await page.locator('.desktop-exit-btn').count() ? 'window fallback' : 'wallpaper');
     }
+  } catch (error) {
+    // Show any native startup message in the job log before stopping our test instance.
+    execFileSync('powershell.exe', ['-NoProfile', '-Command', `
+      Add-Type -AssemblyName UIAutomationClient
+      Add-Type -AssemblyName UIAutomationTypes
+      $condition = New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]${app.pid})
+      $root = [System.Windows.Automation.AutomationElement]::RootElement
+      $windows = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $condition)
+      foreach ($window in $windows) {
+        $window.Current.Name
+        $controls = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+          [System.Windows.Automation.Condition]::TrueCondition)
+        $controls | Select-Object -First 24 | ForEach-Object { $_.Current.Name }
+      }
+      Get-Process -Name orAI,msedgewebview2 -ErrorAction SilentlyContinue | Select-Object ProcessName,Id,MainWindowTitle
+      exit 0
+    `], { stdio: 'inherit' });
+    throw error;
   } finally {
     await browser?.close().catch(() => {});
     if (app.exitCode == null) app.kill();
