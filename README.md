@@ -1,17 +1,20 @@
-# orAI - a live weather wallpaper for Mac and Windows
+# orAI - a live weather wallpaper for Mac, Windows and Android
 
-When it rains in your city, raindrops ripple across the lake on your desktop. Turn on the sound to hear rain on leaves, wind in the pines and distant thunder.
+When it rains in your city, raindrops ripple across the lake on your desktop or home screen. Turn on the sound to hear rain on leaves, wind in the pines and distant thunder.
 
-## Download Beta 3
+## Downloads
 
 | Platform | Download | Open the controls |
 | --- | --- | --- |
 | macOS 13 or later, Apple silicon and Intel | [orAI for Mac (.zip)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/orAI-macOS-universal.zip) | Cmd + Shift + O |
 | Windows 10 and 11, x64 | [orAI for Windows (.exe)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/orAI-Windows-x64.exe) | Ctrl + Shift + O |
+| Android 8.0 or later with live wallpapers and OpenGL ES 3.0 | [orAI for Android (.apk)](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.3/orAI-Live-Wallpaper.apk) | Open the app or tap the clock widget |
 
-[Release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.3) · [SHA-256 checksums](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/SHA256.txt) · [All changes](CHANGELOG.md)
+[Android setup and screenshots](android/) · [Android release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.3) · [Android SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.3/SHA256.txt)
 
-**English is the default.** Click **EN** beside the city or choose **Language** in the menu bar or system tray. Switching languages keeps your current scene and audio playing. The app remembers your choice on this computer.
+[Desktop release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.3) · [SHA-256 checksums](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/SHA256.txt) · [All changes](CHANGELOG.md)
+
+**English is the default on Mac and Windows.** Click **EN** beside the city or choose **Language** in the menu bar or system tray. Switching languages keeps your current scene and audio playing. The app remembers your choice on this computer.
 
 **Lietuviškai** - spustelėkite **EN** šalia miesto ir pasirinkite **Lietuvių**. Kalbą taip pat galite pakeisti per programos meniu. Kitą kartą programa atsidarys lietuviškai.
 
@@ -20,6 +23,10 @@ When it rains in your city, raindrops ripple across the lake on your desktop. Tu
 ## Opening the beta
 
 Download the file for your platform above. GitHub's source archives contain the code. Live weather requires an internet connection. No account or API key is needed.
+
+### Android
+
+Install the locally signed beta APK, choose a city and tap **Set live wallpaper**. Add **orAI Clock** from your home screen widget picker. Tap it to change the date, time, temperature and clock weight. The wallpaper itself stays clear behind your icons. [Android instructions and privacy details](android/README.md)
 
 ### Mac
 
@@ -33,7 +40,7 @@ Save **orAI-Windows-x64.exe** in a folder you plan to keep and open it as a regu
 
 The controls open first. Press **Esc** to put the scene on the desktop. Use the tray icon near the clock to reopen the controls or quit. This is the first Windows beta. Wallpaper placement depends on Windows Explorer. If attachment fails, orAI stays in a regular window. [Windows notes](docs/windows.md)
 
-### Check your download
+### Check your desktop download
 
 Compare the output with [SHA256.txt](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/SHA256.txt). Run the command in the folder where you saved the download.
 
@@ -49,7 +56,7 @@ Windows PowerShell
 Get-FileHash .\orAI-Windows-x64.exe -Algorithm SHA256
 ```
 
-## Things to try
+## Things to try on desktop
 
 Click the city to choose a location. Select **Play soundscape** for audio and press **Esc** to return to the desktop. To close the app, choose **Quit orAI** in the menu bar or system tray.
 
@@ -66,7 +73,7 @@ The same mountain lake appears in every location. Light, weather and sound chang
 
 Cover the desktop with other windows and orAI pauses drawing. Sound can keep playing. [Mac performance measurements](docs/performance.md)
 
-## Privacy and data
+## Desktop privacy and data
 
 The default city is Šiauliai, Lithuania. Live weather normally refreshes every 15 minutes. Your computer contacts the following services directly.
 
@@ -85,6 +92,8 @@ To detect a covered desktop, orAI checks window positions and sizes locally. It 
 Windows uses a WebView2 virtual host for local files. The Swift app on Mac serves its bundled files on the loopback address `127.0.0.1`. It normally uses port `18475`. If that port is busy, the app chooses a free port and your saved location may be unavailable. The audio and landscape assets are bundled with the app.
 
 ## Build from source
+
+[Android build and testing instructions](android/README.md#build-and-test)
 
 [Windows x64 preview build and testing instructions](docs/windows.md)
 

@@ -1,5 +1,11 @@
 # orAI release history
 
+## [Android 0.1.0-beta.3](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.3) - 2026-12-17
+
+- First public Android beta. A native live wallpaper follows the light and weather at the selected location.
+- Add a transparent, resizable clock to a single home screen page. Time, date and temperature can be toggled separately. Choose from three clock weights.
+- [Android setup, screenshots and build instructions](android/README.md). Mac and Windows remain on 1.0.0-beta.3.
+
 ## [1.0.0-beta.3](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.3) - 2026-12-17
 
 - First Windows x64 beta with a standalone executable, WebView2, a tray menu and the Ctrl + Shift + O shortcut. The universal Mac build keeps Cmd + Shift + O.
