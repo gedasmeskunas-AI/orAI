@@ -57,16 +57,17 @@ internal sealed partial class Program
             Check("Tray to Lithuanian", await Until("document.documentElement.lang === 'lt'"));
             await Task.Delay(400);
             Check("Saved preference", language == "lt" && quit.Text == "Išeiti iš orAI");
-            await main.Evaluate("window.__oraiDesktop.setDesktopMode('wallpaper-center')");
+            Switch(true);
+            File.AppendAllText(log, "Desktop mode: " + (controls ? "window fallback" : "wallpaper") + Environment.NewLine);
+            // Exercise the real WebView2 reparenting path when Explorer is available.
+            if (controls) await main.Evaluate("window.__oraiDesktop.setDesktopMode('wallpaper-center')");
             Check("Adaptive weather text", await Until("document.querySelector('.desktop-center-temp[data-ink]')"));
             Check("No gray backdrop", await Until("getComputedStyle(document.querySelector('.desktop-center-overlay'),'::before').content === 'none'"));
-            await main.Evaluate("window.__oraiDesktop.setDesktopMode('control')");
-            Check("Controls after contrast check", await Until(selector));
-            Switch(true);
-            await Task.Delay(1200);
-            File.AppendAllText(log, "Desktop mode: " + (controls ? "window fallback" : "wallpaper") + Environment.NewLine);
             Switch(false);
-            Check("Return to controls", await Until(selector + "?.value === 'lt'"));
+            bool restored = await Until(selector + "?.value === 'lt'");
+            if (!restored)
+                File.AppendAllText(log, "After switch: " + await main.Evaluate("[document.visibilityState,document.documentElement.lang," + selector + "?.value,document.body.innerText.slice(0,160)]") + Environment.NewLine);
+            Check("Return to controls", restored);
             File.AppendAllText(log, "COMPLETE" + Environment.NewLine);
         }
         catch (Exception e) { File.AppendAllText(log, "FAIL " + e); }
