@@ -18,7 +18,8 @@ data class DisplayOptions(
     val time: Boolean = true,
     val date: Boolean = true,
     val temperature: Boolean = true,
-    val weight: ClockWeight = ClockWeight.LIGHT
+    val weight: ClockWeight = ClockWeight.LIGHT,
+    val tone: TextTone = TextTone.AUTO
 ) {
     val enabled get() = time || date || temperature
 }

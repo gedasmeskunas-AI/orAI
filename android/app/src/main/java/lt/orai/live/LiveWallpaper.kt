@@ -19,7 +19,10 @@ class LiveWallpaper:WallpaperService() {
         override fun onSurfaceChanged(holder:SurfaceHolder,format:Int,width:Int,height:Int) {
             scene.attach(holder,width,height)
         }
-        override fun onVisibilityChanged(visible:Boolean) { scene.show(visible) }
+        override fun onVisibilityChanged(visible:Boolean) {
+            scene.sampleY=if (!isPreview && visible) .5f else null
+            scene.show(visible)
+        }
         override fun onSurfaceDestroyed(holder:SurfaceHolder) { scene.detach() }
         override fun onDestroy() { scene.close(); super.onDestroy() }
     }
@@ -28,6 +31,9 @@ class LiveWallpaper:WallpaperService() {
 class SceneView(ctx:Context):SurfaceView(ctx),SurfaceHolder.Callback {
     private val scene=SceneLoop(ctx.applicationContext as OrAI,"Preview")
     init { holder.addCallback(this) }
+    val ink = kotlinx.coroutines.flow.MutableStateFlow<Int?>(null)
+    init { scene.previewInk={ ink.value=it } }
+    fun setSamplePosition(value:Float?) { scene.sampleY=value }
     fun setMode(value:Mode) { scene.mode=value }
     fun show(value:Boolean) { scene.show(value) }
     fun release() { holder.removeCallback(this); scene.close() }
@@ -42,6 +48,11 @@ private class SceneLoop(val app:OrAI,val tag:String) {
     private val main=Handler(Looper.getMainLooper())
     private val power=app.getSystemService(PowerManager::class.java)
     @Volatile var mode=Mode.LIVE
+    @Volatile var sampleY:Float?=null
+    var previewInk:((Int)->Unit)?=null
+    private var sampledY:Float?=null
+    private var sampledMode:Mode?=null
+    private var nextSample=0L
     @Volatile private var visible=false
     @Volatile private var attached=false
     private var closed=false
@@ -86,7 +97,20 @@ private class SceneLoop(val app:OrAI,val tag:String) {
                 }
                 if(!visible || !attached) return
                 val elapsed=(SystemClock.uptimeMillis()-started)/1000f
-                lake!!.draw(w,h,state,mode,elapsed,saver || state.eco)
+                val current=mode
+                val y=sampleY
+                val sample=y!=null && (y!=sampledY || current!=sampledMode || start>=nextSample)
+                val color=lake!!.draw(w,h,state,current,elapsed,saver || state.eco,if(sample) y else null)
+                sampledY=y
+                if(color!=null) {
+                    sampledMode=current
+                    nextSample=start+if(tag=="Wallpaper") 15000L else 1000L
+                    main.post {
+                        if(visible && attached && !closed && sampleY==y && mode==current) {
+                            if(tag=="Wallpaper") app.wallpaperInk(color) else previewInk?.invoke(color)
+                        }
+                    }
+                }
                 if(frames++==0) Log.i("orAI","$tag first frame ${w}x$h $mode")
                 attempts=0
                 if(visible && attached) gl.postDelayed(this,(start+period-SystemClock.uptimeMillis()).coerceAtLeast(1L))
@@ -104,6 +128,7 @@ private class SceneLoop(val app:OrAI,val tag:String) {
         gl.post {
             if(surface!==s) releaseGL()
             surface=s
+            nextSample=0L
             w=width
             h=height
             attempts=0
@@ -121,6 +146,7 @@ private class SceneLoop(val app:OrAI,val tag:String) {
             gl.removeCallbacks(cleanup)
             Log.i("orAI","$tag visible=$value frames=$frames")
             if(value) {
+                nextSample=0L
                 attempts=0
                 if(attached) gl.post(frame)
             } else gl.postDelayed(cleanup,10000)

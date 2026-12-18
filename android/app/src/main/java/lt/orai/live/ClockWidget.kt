@@ -4,6 +4,8 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.*
 import android.os.Build
+import android.graphics.Canvas
+import androidx.core.graphics.createBitmap
 import android.os.Bundle
 import android.util.SizeF
 import android.util.TypedValue.COMPLEX_UNIT_DIP
@@ -39,7 +41,7 @@ class ClockWidget : WeatherWidget() {
             val edit = PendingIntent.getActivity(app,1,
                 Intent(app,MainActivity::class.java).setAction(EDIT).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            fun sized(w: Float,h: Float) = views(app,app.state.value,w,h).apply {
+            fun sized(w: Float,h: Float) = views(app,app.state.value,w,h,measured=app.widgetInk).apply {
                 setOnClickPendingIntent(R.id.clockRoot,edit)
             }
             if (Build.VERSION.SDK_INT >= 31) {
@@ -58,7 +60,7 @@ class ClockWidget : WeatherWidget() {
                 sized(w,h)))
         }
 
-        fun views(ctx: Context, state: State, w: Float, h: Float, mode: Mode = Mode.LIVE): RemoteViews {
+        fun views(ctx: Context, state: State, w: Float, h: Float, mode: Mode = Mode.LIVE, measured: Int? = null): RemoteViews {
             val now = System.currentTimeMillis()
             val data = dialText(state,mode,now,ZoneId.systemDefault(),sky(state.place,now,mode).day>.5f,compact=w<210f)
             val text = when {
@@ -68,6 +70,9 @@ class ClockWidget : WeatherWidget() {
             }
             val sizes = clockSizes(w,h,text)
             val view = RemoteViews(ctx.packageName,R.layout.clock_widget)
+            val ink=Contrast.resolve(state.display.tone,measured)
+            for(id in intArrayOf(R.id.clockDate,R.id.clockLight,R.id.clockRegular,R.id.clockBold,R.id.clockTemp))
+                view.setTextColor(id,ink)
             fun show(id:Int, visible:Boolean) = view.setViewVisibility(id,if(visible) View.VISIBLE else View.GONE)
             fun size(id:Int, dp:Float) = view.setTextViewTextSize(id,COMPLEX_UNIT_DIP,dp.coerceAtLeast(1f))
             show(R.id.clockDate,text.date!=null)
@@ -88,7 +93,7 @@ class ClockWidget : WeatherWidget() {
                 view.setViewLayoutHeight(R.id.clockIcon,icon,COMPLEX_UNIT_DIP)
             }
             text.symbol?.let {
-                view.setImageViewResource(R.id.clockIcon,when(it) {
+                val symbol=when(it) {
                     WeatherSymbol.SUN -> R.drawable.i_sun
                     WeatherSymbol.MOON -> R.drawable.i_moon
                     WeatherSymbol.CLOUD -> R.drawable.i_cloud
@@ -96,7 +101,13 @@ class ClockWidget : WeatherWidget() {
                     WeatherSymbol.SNOW -> R.drawable.i_snowflake
                     WeatherSymbol.FOG -> R.drawable.i_cloudfog
                     WeatherSymbol.STORM -> R.drawable.i_cloudstorm
-                })
+                }
+                val glyph=ctx.getDrawable(symbol)!!.mutate()
+                val bitmap=createBitmap(128,128)
+                glyph.setTint(ink)
+                glyph.setBounds(0,0,128,128)
+                glyph.draw(Canvas(bitmap))
+                view.setImageViewBitmap(R.id.clockIcon,bitmap)
                 view.setContentDescription(R.id.clockIcon,(mode.sample ?: state.weather)?.label(state.lt))
             }
             return view

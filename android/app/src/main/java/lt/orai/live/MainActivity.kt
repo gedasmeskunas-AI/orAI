@@ -38,6 +38,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 
 private val ink=Color(0xFF10253A)
 private val frost=Color(0xFFBDEAFF)
@@ -82,6 +84,7 @@ private fun Home(app:OrAI, editClock:Boolean) {
     var sound by remember { mutableStateOf(false) }
     var editorHeight by remember { mutableIntStateOf(0) }
     val view=remember { SceneView(ctx) }
+    val measured by view.ink.collectAsStateWithLifecycle()
     val audio=remember { Sound(app) }
     val live=mode==Mode.LIVE
     val w=mode.sample ?: s.weather
@@ -113,6 +116,7 @@ private fun Home(app:OrAI, editClock:Boolean) {
     }
     BackHandler(clean || !live) { if(clean) clean=false else mode=Mode.LIVE }
     BoxWithConstraints(Modifier.fillMaxSize().background(ink).pointerInput(Unit){detectTapGestures { clean=!clean }}) {
+        val sceneHeight=constraints.maxHeight.coerceAtLeast(1)
         AndroidView(factory={view},modifier=Modifier.fillMaxSize(),onRelease={ it.release() },update={ it.setMode(mode) })
         if(sheet=="options" && editorHeight>0) {
             val bottom = with(androidx.compose.ui.platform.LocalDensity.current) { editorHeight.toDp() }
@@ -121,8 +125,10 @@ private fun Home(app:OrAI, editClock:Boolean) {
                 val w = minOf(maxWidth-32.dp,360.dp)
                 val h = minOf(maxHeight,200.dp)
                 if(h>40.dp && w>0.dp) {
-                    AndroidView(factory={android.widget.FrameLayout(it)},modifier=Modifier.size(w,h),update={ host ->
-                        val preview=ClockWidget.views(ctx,s,w.value,h.value,mode)
+                    DisposableEffect(view) { onDispose { view.setSamplePosition(null) } }
+                    AndroidView(factory={android.widget.FrameLayout(it)},modifier=Modifier.size(w,h)
+                        .onGloballyPositioned { view.setSamplePosition(it.boundsInRoot().center.y / sceneHeight) },update={ host ->
+                        val preview=ClockWidget.views(ctx,s,w.value,h.value,mode,measured)
                         if (host.childCount==0) host.addView(preview.apply(ctx,host))
                         else preview.reapply(ctx,host.getChildAt(0))
                     })
@@ -257,6 +263,10 @@ private fun DisplaySettings(s: State, app: OrAI) {
         Choices(listOf(s.tr("Plonas","Light"),s.tr("Įprastas","Regular"),s.tr("Storas","Bold")),o.weight.ordinal) {
             app.display(o.copy(weight=ClockWeight.entries[it]))
         }
+    }
+    Text(s.tr("Teksto spalva","Text color"),color=frost,fontSize=14.sp)
+    Choices(listOf(s.tr("Auto","Auto"),s.tr("Šviesi","Light"),s.tr("Tamsi","Dark")),o.tone.ordinal) {
+        app.display(o.copy(tone=TextTone.entries[it]))
     }
     val widgets=remember { AppWidgetManager.getInstance(app) }
     val provider=remember { ComponentName(app,ClockWidget::class.java) }

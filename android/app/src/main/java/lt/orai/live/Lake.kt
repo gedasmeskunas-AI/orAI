@@ -17,7 +17,9 @@ class Lake(resources: Resources) {
     private var context=EGL_NO_CONTEXT
     private var surface=EGL_NO_SURFACE
     private val textures=IntArray(7)
-    private val fb=IntArray(7)
+    private val fb=IntArray(8)
+    private val sample=ByteBuffer.allocateDirect(Contrast.COLS*Contrast.ROWS*4)
+    private var previousInk:Int?=null
     private val passes=IntArray(3)
     private val locations=Array(3){mutableMapOf<String,Int>()}
     private var width=0
@@ -71,7 +73,15 @@ class Lake(resources: Resources) {
             }
         }
         glGenTextures(textures.size,textures,0)
-        glGenFramebuffers(7,fb,0)
+        glGenFramebuffers(fb.size,fb,0)
+        val small=IntArray(1)
+        glGenRenderbuffers(1,small,0)
+        glBindRenderbuffer(GL_RENDERBUFFER,small[0])
+        glRenderbufferStorage(GL_RENDERBUFFER,GL_RGBA8,Contrast.COLS,Contrast.ROWS)
+        glBindFramebuffer(GL_FRAMEBUFFER,fb[7])
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_RENDERBUFFER,small[0])
+        check(glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE)
+        glBindFramebuffer(GL_FRAMEBUFFER,0)
         glActiveTexture(GL_TEXTURE0)
         glBindTexture(GL_TEXTURE_3D,textures[0])
         glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,GL_LINEAR)
@@ -123,7 +133,7 @@ class Lake(resources: Resources) {
         lastCoast=-1f
     }
 
-    fun draw(w:Int,h:Int,state:State,mode:Mode,time:Float,eco:Boolean) {
+    fun draw(w:Int,h:Int,state:State,mode:Mode,time:Float,eco:Boolean,sampleY:Float?):Int? {
         resize(w,h,eco)
         val p=mode.sample ?: state.weather ?: neutral
         val now=System.currentTimeMillis()
@@ -184,10 +194,24 @@ class Lake(resources: Resources) {
         }
         lastWeather=p
         pass(2,width,height)
+        // Downsample only our own scene. No launcher or screen capture.
+        val measured=sampleY?.let {
+            val center=(1f-it).coerceIn(.1f,.9f)
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER,fb[7])
+            glBlitFramebuffer((width*.2f).toInt(),((center-.08f)*height).toInt(),
+                (width*.8f).toInt(),((center+.08f)*height).toInt(),
+                0,0,Contrast.COLS,Contrast.ROWS,GL_COLOR_BUFFER_BIT,GL_LINEAR)
+            glBindFramebuffer(GL_READ_FRAMEBUFFER,fb[7])
+            sample.clear()
+            glReadPixels(0,0,Contrast.COLS,Contrast.ROWS,GL_RGBA,GL_UNSIGNED_BYTE,sample)
+            glBindFramebuffer(GL_READ_FRAMEBUFFER,fb[6])
+            Contrast.sample(sample,previousInk).also { color -> previousInk=color }
+        }
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER,0)
         glBlitFramebuffer(0,0,width,height,0,0,w,h,GL_COLOR_BUFFER_BIT,GL_LINEAR)
         validate()
         check(eglSwapBuffers(display,surface)) { "EGL "+eglGetError() }
+        return measured
     }
 
     fun close() {

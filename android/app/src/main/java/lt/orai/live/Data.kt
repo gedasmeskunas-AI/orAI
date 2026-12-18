@@ -2,6 +2,9 @@ package lt.orai.live
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.app.WallpaperManager
+import android.graphics.Color
+import android.os.Build
 import android.app.PendingIntent
 import android.appwidget.*
 import android.content.*
@@ -82,6 +85,29 @@ private suspend fun forecast(p:Place):Weather {
 
 class OrAI:Application() {
     private val prefs by lazy { getSharedPreferences("scene",MODE_PRIVATE) }
+    private var measuredInk:Int?=null
+    private var sampledAt=0L
+    val widgetInk get() = Contrast.resolve(state.value.display.tone,measuredInk)
+    fun wallpaperInk(color:Int) {
+        sampledAt=System.currentTimeMillis()
+        if(color==measuredInk) return
+        measuredInk=color
+        prefs.edit { putInt("wallpaper.ink",color) }
+        if(state.value.display.tone==TextTone.AUTO) WeatherWidget.paint(this)
+    }
+
+    // Other wallpapers can supply their system palette without sharing a picture.
+    suspend fun refreshPalette() {
+        if(Build.VERSION.SDK_INT<27 || System.currentTimeMillis()-sampledAt in 0..60000L) return
+        val oldStamp=sampledAt
+        val color=withContext(Dispatchers.IO) {
+            runCatching { WallpaperManager.getInstance(this@OrAI)
+                .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.primaryColor?.toArgb() }.getOrNull()
+        } ?: return
+        if(oldStamp!=sampledAt) return
+        val lum=Contrast.luminance(Color.red(color),Color.green(color),Color.blue(color))
+        wallpaperInk(Contrast.choose(lum,lum,measuredInk))
+    }
     private val data=MutableStateFlow(State())
     val state=data.asStateFlow()
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
@@ -91,6 +117,7 @@ class OrAI:Application() {
     override fun onCreate() {
         super.onCreate()
         val p=prefs
+        measuredInk=p.getInt("wallpaper.ink",Contrast.WHITE)
         val place=Place(p.getString("city",null)?:"Šiauliai",p.getString("lat",null)?.toDoubleOrNull()?:55.9349,
             p.getString("lon",null)?.toDoubleOrNull()?:23.3137,p.getString("region","").orEmpty())
         fun f(k:String)=p.getFloat(k,0f)
@@ -101,7 +128,8 @@ class OrAI:Application() {
                 time=p.getBoolean("display.time",true),
                 date=p.getBoolean("display.date",true),
                 temperature=p.getBoolean("display.temperature",true),
-                weight=ClockWeight.read(p.getString("display.weight",null))
+                weight=ClockWeight.read(p.getString("display.weight",null)),
+                tone=TextTone.read(p.getString("display.tone",null))
             )
         )
     }
@@ -118,9 +146,10 @@ class OrAI:Application() {
             putBoolean("display.date", options.date)
             putBoolean("display.temperature", options.temperature)
             putString("display.weight", options.weight.name)
+            putString("display.tone", options.tone.name)
         }
         data.value = data.value.copy(display=options)
-        ClockWidget.paintClocks(this)
+        WeatherWidget.paint(this)
     }
 
     fun select(p:Place) {
@@ -171,7 +200,13 @@ open class WeatherWidget:AppWidgetProvider() {
         CoroutineScope(Dispatchers.Main.immediate).launch {
             try {
                 paint(app)
-                withTimeoutOrNull(8000) { val update=app.updates.check(); app.refresh()?.join(); update?.join() }
+                withTimeoutOrNull(8000) {
+                    val update=app.updates.check()
+                    val weather=app.refresh()
+                    app.refreshPalette()
+                    weather?.join()
+                    update?.join()
+                }
             } finally { pending.finish() }
         }
     }
@@ -184,6 +219,7 @@ open class WeatherWidget:AppWidgetProvider() {
             val s=app.state.value
             val w=s.weather
             val view=RemoteViews(app.packageName,R.layout.widget)
+            for(id in intArrayOf(R.id.temperature,R.id.city,R.id.condition)) view.setTextColor(id,app.widgetInk)
             view.setTextViewText(R.id.temperature,w?.let { "${it.temp.roundToInt()}°" }?:"--°")
             view.setTextViewText(R.id.city,s.place.name)
             view.setTextViewText(R.id.condition,when {

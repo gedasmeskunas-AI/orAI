@@ -2,11 +2,11 @@
 
 A mountain lake follows the light and weather at your chosen location. The clock is a separate, transparent widget. Place it on one page and the wallpaper stays clear behind your icons on every other page.
 
-[Download the APK](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/orAI-Live-Wallpaper.apk) · [SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/SHA256.txt) · [Release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.4)
+[Download the APK](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.5/orAI-Live-Wallpaper.apk) · [SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.5/SHA256.txt) · [Release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.5)
 
 <p>
   <img src="../docs/android-home.png" width="270" alt="A thin clock, date and temperature centered over a mountain lake at night.">
-  <img src="../docs/android-widget.png" width="270" alt="The widget editor with three visibility switches and three clock weights.">
+  <img src="../docs/android-widget.png" width="270" alt="The widget editor with visibility, weight and text color controls.">
 </p>
 
 ## Set up the beta
@@ -19,13 +19,15 @@ Requires Android 8.0 or later, OpenGL ES 3.0 and live wallpaper support. Tested 
 4. Touch and hold a free area on your home screen. Open **Widgets**, find **orAI Clock** and drag it to the page you want.
 5. Tap the clock to show or hide the time, date and temperature. Choose **Light**, **Regular** or **Bold**. Touch and hold the widget to move or resize it.
 
+The clock and compact weather widget are transparent. Tap the clock and choose **Text color > Auto**, **Light** or **Dark**. Auto samples the middle of the orAI wallpaper because launchers do not provide the widget's exact position. Use a fixed color if you move the widget to a brighter or darker area.
+
 Settings apply to all copies of the clock. Each copy can have its own size and position. Narrow layouts use a shorter date. If all rows are off, tap **Edit** to restore them. The clock follows your phone's time zone in 24-hour format. Weather follows the selected place. Nature sounds play inside the app.
 
-**Lietuviškai** - nustatymuose rinkis **General**, tada **Lietuvių**. Paspausk **Nustatyti gyvą foną**. Pradžios ekrano valdiklių sąraše pasirink **orAI Clock**. Paliesk laikrodį, kad pakeistum rodomus duomenis arba skaitmenų storį. Palaikyk valdiklį, kad jį perkeltum arba pakeistum dydį.
+**Lietuviškai** - nustatymuose rinkis **General**, tada **Lietuvių**. Paspausk **Nustatyti gyvą foną**. Pradžios ekrano valdiklių sąraše pasirink **orAI Clock**. Paliesk laikrodį, kad pakeistum rodomus duomenis, skaitmenų storį arba teksto spalvą. Režimas „Auto“ vertina fono šviesumą ekrano viduryje. Palaikyk valdiklį, kad jį perkeltum arba pakeistum dydį.
 
 ## Updates
 
-Install Beta 4 once over your previous installation. Keep your existing app installed. The wallpaper, widget or open app can check GitHub for updates once a day while active. To check now, use **Settings > General > Check for updates**. Enable **Notify me about updates** to also receive system notifications.
+Beta 4 users can update in the app. For older versions, install the new APK over the existing installation. The wallpaper, widget or open app can check GitHub for updates once a day while active. To check now, use **Settings > General > Check for updates**. Enable **Notify me about updates** to also receive system notifications.
 
 Choose **Update** to download the APK or **Later** to dismiss the offer. After verification, tap **Install** and confirm in Android. For this step, Android may ask you to allow orAI to install apps. You can turn this permission off afterwards. The app only offers its own signed update from this repository.
 
