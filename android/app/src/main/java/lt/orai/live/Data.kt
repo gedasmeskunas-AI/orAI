@@ -85,6 +85,7 @@ class OrAI:Application() {
     private val data=MutableStateFlow(State())
     val state=data.asStateFlow()
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+    internal val updates by lazy { Updates(this,scope) }
     private var request:Job?=null
     private var lastAttempt=0L
     override fun onCreate() {
@@ -138,6 +139,7 @@ class OrAI:Application() {
 
     // Only the main thread starts a request. Preview, widget and wallpaper share the result.
     fun refresh(force:Boolean=false):Job? {
+        updates.check()
         val s=data.value
         val now=System.currentTimeMillis()
         if(s.loading || (!force && (now-lastAttempt in 0..59000L ||
@@ -169,7 +171,7 @@ open class WeatherWidget:AppWidgetProvider() {
         CoroutineScope(Dispatchers.Main.immediate).launch {
             try {
                 paint(app)
-                withTimeoutOrNull(8000) { app.refresh()?.join() }
+                withTimeoutOrNull(8000) { val update=app.updates.check(); app.refresh()?.join(); update?.join() }
             } finally { pending.finish() }
         }
     }

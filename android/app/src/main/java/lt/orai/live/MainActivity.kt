@@ -94,6 +94,7 @@ private fun Home(app:OrAI, editClock:Boolean) {
         else -> R.raw.water
     }
     LifecycleResumeEffect(view) {
+        app.updates.check()
         view.show(true)
         onPauseOrDispose { view.show(false); sound=false; audio.stop() }
     }
@@ -223,6 +224,7 @@ private fun Home(app:OrAI, editClock:Boolean) {
                 }
             }
         }
+        UpdateDialog(app.updates,s)
         if(sheet.isNotEmpty()) Sheet(s,app,sheet, { sheet=it }, {sheet=""}, { editorHeight=it }) {
             p -> app.select(p);mode=Mode.LIVE;sheet=""
         }
@@ -274,7 +276,7 @@ private fun DisplaySettings(s: State, app: OrAI) {
 }
 
 @Composable
-private fun DisplaySwitch(icon:Int,title:String,show:Boolean,onChange:(Boolean)->Unit) {
+internal fun DisplaySwitch(icon:Int,title:String,show:Boolean,onChange:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min=51.dp).toggleable(value=show,role=Role.Switch,onValueChange=onChange),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
         Glyph(icon,size=22,color=if(show) frost else Color(0xFF9AACBF))
@@ -331,6 +333,8 @@ private fun Sheet(s:State,app:OrAI,sheet:String,change:(String)->Unit,close:()->
                     }
                     Switch(checked=s.eco,onCheckedChange={app.configure(eco=it)})
                 }
+                HorizontalDivider(color=edge)
+                UpdateSettings(app.updates,s)
                 HorizontalDivider(color=edge)
                 Hint(s.tr("Paliesk peizažą, kad paslėptum arba parodytum valdiklius. Garsai groja tik programėlėje.",
                     "Tap the landscape to hide or show controls. Nature sounds play only inside the app."))

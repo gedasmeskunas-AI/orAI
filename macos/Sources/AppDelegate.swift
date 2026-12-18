@@ -30,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDeleg
         static let showOnAllScreens = "showOnAllScreens"
     }
 
+    private let updates = Updates()
+    func menuBarCheckUpdates() { updates.check(manual: true) }
     private let defaults = UserDefaults.standard
     private var webServer: LocalWebServer?
     private var windowManager: DesktopWindowManager?
@@ -112,6 +114,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDeleg
 
         windowManager = manager
         manager.start()
+        updates.stateChanged = { [weak menuBar] in menuBar?.updateState($0) }
+        updates.start()
 
         hotkeyManager.register { [weak self] in
             self?.windowManager?.toggleControlMode()

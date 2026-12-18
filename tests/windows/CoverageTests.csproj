@@ -7,5 +7,6 @@
   <ItemGroup>
     <Compile Remove="Integration.cs" />
     <Compile Include="../../windows/Coverage.cs" />
+    <Compile Include="../../windows/ReleaseInfo.cs" />
   </ItemGroup>
 </Project>

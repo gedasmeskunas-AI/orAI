@@ -29,6 +29,7 @@ protocol MenuBarControllerDelegate: AnyObject {
     func menuBarDidSelectLiveWeather()
     func menuBarDidSelectPreset(_ presetId: String)
     func menuBarDidToggleShowOnAllScreens(_ enabled: Bool)
+    func menuBarCheckUpdates()
     func menuBarDidRequestQuit()
 }
 
@@ -53,6 +54,12 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     private let allScreensItem = NSMenuItem(title: "", action: #selector(handleToggleAllScreens), keyEquivalent: "")
     private let launchAtLoginItem = NSMenuItem(title: "", action: #selector(handleToggleLaunchAtLogin), keyEquivalent: "")
+    private let checkItem = NSMenuItem(title: "", action: #selector(handleUpdates), keyEquivalent: "")
+    @objc private func handleUpdates() { delegate?.menuBarCheckUpdates() }
+    func updateState(_ state: String?) {
+        checkItem.isEnabled = state == nil
+        checkItem.title = state ?? tr("Tikrinti atnaujinimus")
+    }
     private let quitItem = NSMenuItem(title: "", action: #selector(handleQuit), keyEquivalent: "q")
 
     private let languages = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -182,6 +189,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
+        checkItem.target = self
+        menu.addItem(checkItem)
         quitItem.target = self
         menu.addItem(quitItem)
     }
@@ -207,6 +216,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         liveWeatherItem.title = tr("Gyvi orai (reali prognozė)")
         allScreensItem.title = tr("Rodyti visuose ekranuose")
         launchAtLoginItem.title = tr("Paleisti prisijungus prie Mac")
+        if checkItem.isEnabled { updateState(nil) }
         quitItem.title = tr("Išeiti iš orAI")
         refreshMenuState()
     }

@@ -42,6 +42,12 @@ internal sealed partial class Program : Form
     [STAThread]
     private static void Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--updated" && int.TryParse(args[1],out int pid) && pid>0)
+        {
+            try { using var previous = Process.GetProcessById(pid); previous.WaitForExit(15000); }
+            catch (ArgumentException) {}
+            catch (System.ComponentModel.Win32Exception) {}
+        }
         using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\orAI.Control", out bool first);
         if (!first) { signal.Set(); return; }
         ApplicationConfiguration.Initialize();
@@ -113,6 +119,8 @@ internal sealed partial class Program : Form
             catch (Exception e) { MessageBox.Show(e.Message, "orAI"); }
         };
         menu.Items.Add(startup);
+        updates.Click += async (_, _) => await CheckUpdate(true);
+        menu.Items.Add(updates);
         menu.Items.Add(new ToolStripSeparator());
         quit.Click += (_, _) => { quitting = true; Close(); };
         menu.Items.Add(quit);
@@ -140,6 +148,7 @@ internal sealed partial class Program : Form
             choice.Checked = choice.Tag as string == language;
         monitors.Text = Tr("Rodyti visuose ekranuose");
         startup.Text = Tr("Paleisti prisijungus prie „Windows“");
+        UpdateLabel();
         quit.Text = Tr("Išeiti iš orAI");
     }
 
@@ -160,6 +169,9 @@ internal sealed partial class Program : Form
             if (quitting) { main.Dispose(); return; }
             main.Resize(ClientSize);
             main.Load(view, language, Receive, WebFailure);
+            updateClock.Tick += async (_, _) => await CheckUpdate(false);
+            updateClock.Start();
+            _ = CheckUpdate(false);
             await Task.Delay(TimeSpan.FromSeconds(30));
             if (!quitting && !main.Ready) Fail(Tr("Per 30 s nepavyko paleisti sąsajos. Patikrinkite „WebView2“ ir paleiskite programą iš naujo."));
         }
@@ -325,6 +337,7 @@ internal sealed partial class Program : Form
             return;
         }
         quitting = true;
+        updateClock.Dispose();
         timer.Dispose();
         SystemEvents.SessionSwitch -= SessionChanged;
         SystemEvents.DisplaySettingsChanged -= ScreensChanged;

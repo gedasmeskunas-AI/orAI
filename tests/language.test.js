@@ -34,7 +34,7 @@ test('All preset titles, descriptions, sound labels and WMO weather labels have 
 });
 
 test('Native menu labels use the shared English catalog', () => {
-  for (const file of ['windows/Program.cs', 'macos/Sources/MenuBarController.swift', 'macos/Sources/AppDelegate.swift']) {
+  for (const file of ['windows/Program.cs', 'windows/Updates.cs', 'macos/Sources/Updates.swift', 'macos/Sources/MenuBarController.swift', 'macos/Sources/AppDelegate.swift']) {
     const code = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
     const labels = [...code.matchAll(/\btr\("([^"]+)"\)/gi)];
     assert.ok(labels.length > 3);

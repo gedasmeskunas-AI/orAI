@@ -30,6 +30,15 @@ internal sealed partial class Program
         }
         try
         {
+            Check("Update menu", updates.Enabled ? updates.Text == "Check for updates" : updates.Text == "Checking...");
+            string running = Environment.ProcessPath!;
+            string staged = running + ".test";
+            File.Copy(running, staged);
+            try { ReleaseInfo.Replace(running, staged, () => throw new IOException("test")); }
+            catch (IOException) {}
+            Check("Running EXE rollback", File.Exists(running) && File.Exists(staged));
+            ReleaseInfo.Replace(running,staged,()=>{});
+            Check("Running EXE replacement", File.Exists(running) && !File.Exists(staged));
             const string selector = "document.querySelector('.language-picker select')";
             Check("English on first launch", await Until(selector + "?.value === 'en'") && quit.Text == "Quit orAI");
             await main!.Evaluate("document.querySelectorAll('.dock-tab')[2].click()");

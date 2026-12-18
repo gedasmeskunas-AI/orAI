@@ -49,6 +49,8 @@ SWIFT_SOURCES=(
     "$SCRIPT_DIR/Sources/DesktopWindowManager.swift"
     "$SCRIPT_DIR/Sources/MenuBarController.swift"
     "$SCRIPT_DIR/Sources/AppDelegate.swift"
+    "$SCRIPT_DIR/Sources/ReleaseInfo.swift"
+    "$SCRIPT_DIR/Sources/Updates.swift"
     "$SCRIPT_DIR/Sources/main.swift"
 )
 

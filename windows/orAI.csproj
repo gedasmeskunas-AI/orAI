@@ -15,7 +15,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>orAI.ico</ApplicationIcon>
-    <Version>1.0.0-beta.3</Version>
+    <Version>1.0.0-beta.4</Version>
+    <AssemblyVersion>1.0.0.4</AssemblyVersion>
+    <FileVersion>1.0.0.4</FileVersion>
     <Product>orAI</Product>
     <Company>Gedas Meškūnas</Company>
   </PropertyGroup>
