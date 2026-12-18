@@ -2,7 +2,7 @@
 
 A mountain lake follows the light and weather at your chosen location. The clock is a separate, transparent widget. Place it on one page and the wallpaper stays clear behind your icons on every other page.
 
-[Download the APK](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.3/orAI-Live-Wallpaper.apk) · [SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.3/SHA256.txt) · [Release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.3)
+[Download the APK](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/orAI-Live-Wallpaper.apk) · [SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/SHA256.txt) · [Release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.4)
 
 <p>
   <img src="../docs/android-home.png" width="270" alt="A thin clock, date and temperature centered over a mountain lake at night.">
@@ -22,6 +22,14 @@ Requires Android 8.0 or later, OpenGL ES 3.0 and live wallpaper support. Tested 
 Settings apply to all copies of the clock. Each copy can have its own size and position. Narrow layouts use a shorter date. If all rows are off, tap **Edit** to restore them. The clock follows your phone's time zone in 24-hour format. Weather follows the selected place. Nature sounds play inside the app.
 
 **Lietuviškai** - nustatymuose rinkis **General**, tada **Lietuvių**. Paspausk **Nustatyti gyvą foną**. Pradžios ekrano valdiklių sąraše pasirink **orAI Clock**. Paliesk laikrodį, kad pakeistum rodomus duomenis arba skaitmenų storį. Palaikyk valdiklį, kad jį perkeltum arba pakeistum dydį.
+
+## Updates
+
+Install Beta 4 once over your previous installation. Keep your existing app installed. The wallpaper, widget or open app can check GitHub for updates once a day while active. To check now, use **Settings > General > Check for updates**. Enable **Notify me about updates** to also receive system notifications.
+
+Choose **Update** to download the APK or **Later** to dismiss the offer. After verification, tap **Install** and confirm in Android. For this step, Android may ask you to allow orAI to install apps. You can turn this permission off afterwards. The app only offers its own signed update from this repository.
+
+The version check requests a small signed file from raw.githubusercontent.com. GitHub receives a network request including your IP address. No weather location or saved preferences are sent with it. Downloads use GitHub Releases.
 
 ## Location and weather
 

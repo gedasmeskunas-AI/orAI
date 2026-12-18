@@ -1,5 +1,10 @@
 # orAI release history
 
+## [Android 0.1.0-beta.4](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.4) - 2026-12-18
+
+- Daily checks while active, manual checks under General and optional system notifications.
+- Verifies signed update metadata and the APK checksum before asking Android to install an update. Install Beta 4 manually over the previous version.
+
 ## [Android 0.1.0-beta.3](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.3) - 2026-12-17
 
 - First public Android beta. A native live wallpaper follows the light and weather at the selected location.

@@ -8,9 +8,9 @@ When it rains in your city, raindrops ripple across the lake on your desktop or 
 | --- | --- | --- |
 | macOS 13 or later, Apple silicon and Intel | [orAI for Mac (.zip)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/orAI-macOS-universal.zip) | Cmd + Shift + O |
 | Windows 10 and 11, x64 | [orAI for Windows (.exe)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/orAI-Windows-x64.exe) | Ctrl + Shift + O |
-| Android 8.0 or later with live wallpapers and OpenGL ES 3.0 | [orAI for Android (.apk)](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.3/orAI-Live-Wallpaper.apk) | Open the app or tap the clock widget |
+| Android 8.0 or later with live wallpapers and OpenGL ES 3.0 | [orAI for Android (.apk)](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/orAI-Live-Wallpaper.apk) | Open the app or tap the clock widget |
 
-[Android setup and screenshots](android/) · [Android release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.3) · [Android SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.3/SHA256.txt)
+[Android setup and screenshots](android/) · [Android release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.4) · [Android SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/SHA256.txt)
 
 [Desktop release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.3) · [SHA-256 checksums](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/SHA256.txt) · [All changes](CHANGELOG.md)
 
