@@ -363,6 +363,7 @@ function formatHourShort(timestamp) {
 }
 
 function DesktopCenterOverlay({
+  readoutRef,
   weather,
   profile,
   isPlaying,
@@ -397,6 +398,7 @@ function DesktopCenterOverlay({
 
   return (
     <section
+      ref={readoutRef}
       className="desktop-center-overlay"
       aria-label={t('Centrinis atmosferos rodiklis')}
     >
@@ -532,6 +534,7 @@ function DesktopHud({ weather, profile, isPlaying, mode, activePresetLabel, stat
 }
 
 export default function App() {
+  const readoutRef = useRef(null);
   const { t, language, setLanguage } = useLanguage();
   const desktopConfig = useMemo(() => parseDesktopConfig(), []);
   const { isDesktopApp, isSecondaryDisplay } = desktopConfig;
@@ -1111,6 +1114,7 @@ export default function App() {
       className={`app-root ${isDayTheme ? 'theme-day' : 'theme-night'} ${isZenMode || isWallpaperClean || isWallpaperCenter ? 'zen-mode' : ''} ${isDesktopControl ? 'desktop-control' : ''}`}
     >
       <WeatherCanvas
+        readoutRef={readoutRef}
         weather={activeWeather}
         profile={profile}
         audioEngine={isSecondaryDisplay ? null : audioEngine}
@@ -1135,13 +1139,14 @@ export default function App() {
       )}
 
       {waiting && (isWallpaperCenter || showBrowserZenCenter || isWallpaperHud) && (
-        <div className={isWallpaperHud ? 'desktop-hud' : 'desktop-center-overlay'} role="status">
+        <div ref={isWallpaperHud ? null : readoutRef} className={isWallpaperHud ? 'desktop-hud' : 'desktop-center-overlay'} role="status">
           <span className="desktop-center-eyebrow">{t(activeWeather.locationName)} · {status}</span>
         </div>
       )}
 
       {!waiting && (isWallpaperCenter || showBrowserZenCenter) && (
         <DesktopCenterOverlay
+          readoutRef={readoutRef}
           weather={activeWeather}
           profile={profile}
           isPlaying={effectiveIsPlaying}

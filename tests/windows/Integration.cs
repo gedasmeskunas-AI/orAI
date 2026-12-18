@@ -57,6 +57,11 @@ internal sealed partial class Program
             Check("Tray to Lithuanian", await Until("document.documentElement.lang === 'lt'"));
             await Task.Delay(400);
             Check("Saved preference", language == "lt" && quit.Text == "Išeiti iš orAI");
+            await main.Evaluate("window.__oraiDesktop.setDesktopMode('wallpaper-center')");
+            Check("Adaptive weather text", await Until("document.querySelector('.desktop-center-temp[data-ink]')"));
+            Check("No gray backdrop", await Until("getComputedStyle(document.querySelector('.desktop-center-overlay'),'::before').content === 'none'"));
+            await main.Evaluate("window.__oraiDesktop.setDesktopMode('control')");
+            Check("Controls after contrast check", await Until(selector));
             Switch(true);
             await Task.Delay(1200);
             File.AppendAllText(log, "Desktop mode: " + (controls ? "window fallback" : "wallpaper") + Environment.NewLine);
