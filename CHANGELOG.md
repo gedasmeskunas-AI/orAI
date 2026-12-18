@@ -1,5 +1,11 @@
 # orAI release history
 
+## [Mac and Windows 1.0.0-beta.4](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.4) - 2026-12-18
+
+- Daily checks and a manual **Check for updates** command in the Mac menu bar and Windows tray.
+- Choose **Update** or **Later**. The app verifies the release signature and file checksum before replacing itself and restarting. Install Beta 4 manually once.
+- [Update process and recovery](docs/updates.md).
+
 ## [Android 0.1.0-beta.4](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.4) - 2026-12-18
 
 - Daily checks while active, manual checks under General and optional system notifications.

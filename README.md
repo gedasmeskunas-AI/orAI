@@ -6,19 +6,35 @@ When it rains in your city, raindrops ripple across the lake on your desktop or 
 
 | Platform | Download | Open the controls |
 | --- | --- | --- |
-| macOS 13 or later, Apple silicon and Intel | [orAI for Mac (.zip)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/orAI-macOS-universal.zip) | Cmd + Shift + O |
-| Windows 10 and 11, x64 | [orAI for Windows (.exe)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/orAI-Windows-x64.exe) | Ctrl + Shift + O |
+| macOS 13 or later, Apple silicon and Intel | [orAI for Mac (.zip)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.4/orAI-macOS-universal.zip) | Cmd + Shift + O |
+| Windows 10 and 11, x64 | [orAI for Windows (.exe)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.4/orAI-Windows-x64.exe) | Ctrl + Shift + O |
 | Android 8.0 or later with live wallpapers and OpenGL ES 3.0 | [orAI for Android (.apk)](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/orAI-Live-Wallpaper.apk) | Open the app or tap the clock widget |
 
 [Android setup and screenshots](android/) · [Android release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.4) · [Android SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/SHA256.txt)
 
-[Desktop release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.3) · [SHA-256 checksums](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/SHA256.txt) · [All changes](CHANGELOG.md)
+[Desktop release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.4) · [SHA-256 checksums](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.4/SHA256.txt) · [All changes](CHANGELOG.md)
 
 **English is the default on Mac and Windows.** Click **EN** beside the city or choose **Language** in the menu bar or system tray. Switching languages keeps your current scene and audio playing. The app remembers your choice on this computer.
 
 **Lietuviškai** - spustelėkite **EN** šalia miesto ir pasirinkite **Lietuvių**. Kalbą taip pat galite pakeisti per programos meniu. Kitą kartą programa atsidarys lietuviškai.
 
 ![The English orAI controls with live weather in Šiauliai and the EN language selector beside the city.](docs/valdymas.jpg)
+
+## Getting updates
+
+**Install Beta 4 manually once.** Quit the desktop app and replace the old copy in the same folder, keeping its name. On Android, install the new APK over the existing installation.
+
+After that, orAI checks for a newer build for your platform once a day while active. Select **Update** to download and verify the new version or **Later** to skip this prompt. Mac and Windows replace the app and restart. Android asks you to confirm installation.
+
+| Platform | Check manually |
+| --- | --- |
+| Mac | Menu bar icon > Check for updates |
+| Windows | Right-click the tray icon > Check for updates |
+| Android | Settings > General > Check for updates |
+
+**Lietuviškai** - pirmą kartą įdiekite Beta 4 rankiniu būdu. Vėliau programa pati praneš apie naują leidimą. Pasirinkite **Atnaujinti** arba **Vėliau**. „Android“ sistemos pranešimus galite įjungti skiltyje **Bendrieji**.
+
+[How updates are verified](docs/updates.md)
 
 ## Opening the beta
 
@@ -42,7 +58,7 @@ The controls open first. Press **Esc** to put the scene on the desktop. Use the 
 
 ### Check your desktop download
 
-Compare the output with [SHA256.txt](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.3/SHA256.txt). Run the command in the folder where you saved the download.
+Compare the output with [SHA256.txt](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.4/SHA256.txt). Run the command in the folder where you saved the download.
 
 Mac Terminal
 
@@ -83,7 +99,7 @@ The default city is Šiauliai, Lithuania. Live weather normally refreshes every 
 | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | Your search text as you type, starting at two characters. Place names come from GeoNames. |
 | [NOAA SWPC](https://www.swpc.noaa.gov/) | A request for the global Kp index, without location data. |
 
-These services see your IP address. There are no ads, analytics or developer account credentials in the app.
+The update check requests a small signed record from raw.githubusercontent.com. Downloads come from GitHub Releases. No city, coordinates or saved preferences are sent to GitHub. These services see your IP address. There are no ads, analytics or developer account credentials in the app.
 
 **My location** ("Mano vieta") is optional. If you grant permission, the app rounds GPS coordinates to 0.01° on your device before saving them or requesting weather. It displays "My location" instead of looking up a street address. To display a city name, select a city in the search results. The last selected location is stored on your computer and replaced when you choose another one.
 
