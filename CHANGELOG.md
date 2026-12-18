@@ -1,5 +1,13 @@
 # orAI release history
 
+## [Mac and Windows 1.0.0-beta.5](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.5) - 2026-12-18
+
+Weather text now adapts to the scenery directly behind each line. The gray patch behind the temperature, location and weather details is gone.
+
+## [Android 0.1.0-beta.5](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.5) - 2026-12-18
+
+The clock and compact weather widget are transparent. Tap the clock and choose **Text color > Auto**, **Light** or **Dark**. Auto samples the middle of the orAI wallpaper because launchers do not provide the widget's exact position. Use a fixed color if you move the widget to a brighter or darker area.
+
 ## [Mac and Windows 1.0.0-beta.4](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.4) - 2026-12-18
 
 - Daily checks and a manual **Check for updates** command in the Mac menu bar and Windows tray.

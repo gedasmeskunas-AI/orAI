@@ -14,7 +14,7 @@ The app creates a child window behind the desktop icons using Explorer's WorkerW
 
 ## Updates
 
-Install Beta 4 manually once. Right-click the tray icon and select **Check for updates**. Keep the executable in a folder you can write to. To update manually, quit orAI and replace the previous executable at the same path. [Update details](updates.md)
+On Beta 3 or earlier, download the latest executable manually. On Beta 4 or newer, use the built-in updater. Right-click the tray icon and select **Check for updates**. Keep the executable in a folder you can write to. To update manually, quit orAI and replace the previous executable at the same path. [Update details](updates.md)
 
 ## Build
 

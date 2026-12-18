@@ -6,13 +6,13 @@ When it rains in your city, raindrops ripple across the lake on your desktop or 
 
 | Platform | Download | Open the controls |
 | --- | --- | --- |
-| macOS 13 or later, Apple silicon and Intel | [orAI for Mac (.zip)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.4/orAI-macOS-universal.zip) | Cmd + Shift + O |
-| Windows 10 and 11, x64 | [orAI for Windows (.exe)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.4/orAI-Windows-x64.exe) | Ctrl + Shift + O |
-| Android 8.0 or later with live wallpapers and OpenGL ES 3.0 | [orAI for Android (.apk)](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/orAI-Live-Wallpaper.apk) | Open the app or tap the clock widget |
+| macOS 13 or later, Apple silicon and Intel | [orAI for Mac (.zip)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.5/orAI-macOS-universal.zip) | Cmd + Shift + O |
+| Windows 10 and 11, x64 | [orAI for Windows (.exe)](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.5/orAI-Windows-x64.exe) | Ctrl + Shift + O |
+| Android 8.0 or later with live wallpapers and OpenGL ES 3.0 | [orAI for Android (.apk)](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.5/orAI-Live-Wallpaper.apk) | Open the app or tap the clock widget |
 
-[Android setup and screenshots](android/) · [Android release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.4) · [Android SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.4/SHA256.txt)
+[Android setup and screenshots](android/) · [Android release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/android-v0.1.0-beta.5) · [Android SHA-256](https://github.com/gedasmeskunas-AI/orAI/releases/download/android-v0.1.0-beta.5/SHA256.txt)
 
-[Desktop release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.4) · [SHA-256 checksums](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.4/SHA256.txt) · [All changes](CHANGELOG.md)
+[Desktop release notes](https://github.com/gedasmeskunas-AI/orAI/releases/tag/v1.0.0-beta.5) · [SHA-256 checksums](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.5/SHA256.txt) · [All changes](CHANGELOG.md)
 
 **English is the default on Mac and Windows.** Click **EN** beside the city or choose **Language** in the menu bar or system tray. Switching languages keeps your current scene and audio playing. The app remembers your choice on this computer.
 
@@ -20,11 +20,17 @@ When it rains in your city, raindrops ripple across the lake on your desktop or 
 
 ![The English orAI controls with live weather in Šiauliai and the EN language selector beside the city.](docs/valdymas.jpg)
 
+## Beta 5
+
+Weather text now adapts to the scenery directly behind each line. The gray patch behind the temperature, location and weather details is gone.
+
+The clock and compact weather widget are transparent. Tap the clock and choose **Text color > Auto**, **Light** or **Dark**. Auto samples the middle of the orAI wallpaper because launchers do not provide the widget's exact position. Use a fixed color if you move the widget to a brighter or darker area.
+
 ## Getting updates
 
-**Install Beta 4 manually once.** Quit the desktop app and replace the old copy in the same folder, keeping its name. On Android, install the new APK over the existing installation.
+**Beta 4 users can update in the app.** For Beta 3 or earlier, download Beta 5 above. Quit the desktop app and replace the old copy in the same folder, keeping its name. On Android, install the new APK over the existing installation.
 
-After that, orAI checks for a newer build for your platform once a day while active. Select **Update** to download and verify the new version or **Later** to skip this prompt. Mac and Windows replace the app and restart. Android asks you to confirm installation.
+orAI checks for a newer build for your platform once a day while active. Select **Update** to download and verify the new version or **Later** to skip this prompt. Mac and Windows replace the app and restart. Android asks you to confirm installation.
 
 | Platform | Check manually |
 | --- | --- |
@@ -32,7 +38,7 @@ After that, orAI checks for a newer build for your platform once a day while act
 | Windows | Right-click the tray icon > Check for updates |
 | Android | Settings > General > Check for updates |
 
-**Lietuviškai** - pirmą kartą įdiekite Beta 4 rankiniu būdu. Vėliau programa pati praneš apie naują leidimą. Pasirinkite **Atnaujinti** arba **Vėliau**. „Android“ sistemos pranešimus galite įjungti skiltyje **Bendrieji**.
+**Lietuviškai** - jei turite „Beta 4“, rinkitės **Tikrinti atnaujinimus**. Jei naudojate senesnę versiją, atsisiųskite „Beta 5“ iš lentelės viršuje. Pasirinkite **Atnaujinti** arba **Vėliau**. „Android“ sistemos pranešimus galite įjungti skiltyje **Bendrieji**.
 
 [How updates are verified](docs/updates.md)
 
@@ -58,7 +64,7 @@ The controls open first. Press **Esc** to put the scene on the desktop. Use the 
 
 ### Check your desktop download
 
-Compare the output with [SHA256.txt](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.4/SHA256.txt). Run the command in the folder where you saved the download.
+Compare the output with [SHA256.txt](https://github.com/gedasmeskunas-AI/orAI/releases/download/v1.0.0-beta.5/SHA256.txt). Run the command in the folder where you saved the download.
 
 Mac Terminal
 

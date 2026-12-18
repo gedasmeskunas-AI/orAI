@@ -1,6 +1,6 @@
 # Updating orAI
 
-Beta 4 is the first release with an update checker. Install it manually once from [GitHub Releases](https://github.com/gedasmeskunas-AI/orAI/releases). Keep your existing Android installation and desktop app paths.
+Beta 4 is the first release with an update checker. On Beta 3 or earlier, install the latest beta manually from [GitHub Releases](https://github.com/gedasmeskunas-AI/orAI/releases). Keep your existing Android installation and desktop app paths.
 
 ## What to expect
 
