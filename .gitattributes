@@ -1,0 +1,2 @@
+# Preserve signed message bytes on Windows checkouts.
+/updates/*.txt text eol=lf
